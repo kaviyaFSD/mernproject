@@ -1,6 +1,10 @@
 const express = require("express");
 const cors = require("cors");
 const db = require("./config/db");
+const jwt = require("jsonwebtoken");
+const authMiddleware = require("./middleware/authMiddleware");
+
+
 
 const app = express();
 
@@ -16,7 +20,7 @@ const bcrypt = require("bcryptjs");
 app.post("/users", (req, res) => {
   const { name, email, age , password } = req.body;
 
-  const sql = "INSERT INTO users (name, email, age , password) VALUES (?, ?, ?)";
+  const sql = "INSERT INTO users (name, email, age , password) VALUES (?, ?, ?, ?)";
   db.query(sql, [name, email, age, password], (err, result) => {
     if (err) return res.send(err);
     res.send("User added successfully");
@@ -114,8 +118,23 @@ app.post("/login", (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid password" });
     }
+    // 🔑 JWT token create
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      "SECRET_KEY",          // env file-la store panna best
+      { expiresIn: "1h" }
+    );
 
-    res.json({ message: "Login successful", user });
+    res.json({ message: "Login successful",token, user : { id: user.id, name: user.name, email: user.email }});
+  });
+});
+
+
+
+app.get("/profile", authMiddleware, (req, res) => {
+  res.json({
+    message: "Protected data",
+    user: req.user
   });
 });
 

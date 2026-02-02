@@ -1,28 +1,41 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
+
 
 function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [password, setPassword] = useState("");
+const navigate = useNavigate();
+
 
   const handleSignup = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    try {
-      const res = await axios.post("http://localhost:5000/signup", {
-        name,
-        email,
-        password,
-      });
-      setMsg(res.data.message);
-      setName("");
-      setEmail("");
-    } catch (err) {
-      setMsg("Error occurred");
-    }
-  };
+  try {
+    const res = await axios.post("http://localhost:5000/signup", {
+      name,
+      email,
+      password,
+    });
+
+    setMsg(res.data.message);
+    setName("");
+    setEmail("");
+    setPassword("");
+
+    setTimeout(() => {
+      navigate("/login");
+    }, 1000);
+
+  } catch (err) {
+    setMsg(err.response?.data?.message || "Error occurred");
+  }
+};
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 px-4">
